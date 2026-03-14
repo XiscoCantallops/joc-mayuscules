@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juego de Mayúsculas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .letter {
+      display: inline-block;
+      padding: 0.08rem 0.22rem;
+      margin: 0.02rem;
+      border-radius: 0.45rem;
+      border: 1px solid transparent;
+      white-space: pre;
+      user-select: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .letter-clickable {
+      cursor: pointer;
+    }
+
+    .letter-clickable:hover {
+      transform: translateY(-1px);
+    }
+
+    .letter-start {
+      background: #fef3c7;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    .letter-selected {
+      background: #bfdbfe;
+      color: #1e3a8a;
+      border-color: rgba(37, 99, 235, 0.30);
+      font-weight: 700;
+    }
+
+    .letter-correct {
+      background: #bbf7d0;
+      color: #14532d;
+      border-color: rgba(22, 101, 52, 0.25);
+      font-weight: 700;
+    }
+
+    .letter-error {
+      background: #fecaca;
+      color: #7f1d1d;
+      border-color: rgba(153, 27, 27, 0.24);
+      font-weight: 700;
+    }
+
+    .letter-normal {
+      color: #0f172a;
+    }
+
+    .glass {
+      background: rgba(255,255,255,0.84);
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 640px) {
+      .letter {
+        padding: 0.12rem 0.24rem;
+        margin: 0.04rem 0.03rem;
+        border-radius: 0.5rem;
+      }
+
+      #sentenceContainer {
+        font-size: 1.9rem;
+        line-height: 1.85;
+        padding: 1rem;
+        min-height: 220px;
+      }
+
+      #sentenceTitle {
+        font-size: 1.6rem;
+      }
+
+      #feedback {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-stone-100 to-amber-50 text-slate-800">
+  <div class="max-w-7xl mx-auto p-2 sm:p-4 lg:p-6">
+    <div class="glass rounded-3xl shadow-xl border border-white/60 overflow-hidden p-4 sm:p-6 space-y-5">
+
+      <section class="rounded-3xl bg-white/80 border border-slate-200 p-4 sm:p-7">
+        <h1 class="text-xl sm:text-3xl font-black tracking-tight">Juego de Mayúsculas</h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-3xl">
+          Haz clic en los inicios de palabra resaltados. En entrenamiento verás el resultado al instante. En examen primero seleccionas y luego corriges toda la frase.
+        </p>
+      </section>
+
+      <section class="rounded-3xl bg-white/80 border border-slate-200 p-4 sm:p-6">
+        <div class="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-slate-900 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px]">
+            <div class="text-slate-300 text-xs uppercase tracking-widest">Puntos</div>
+            <div id="score" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-600 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px]">
+            <div class="text-emerald-100 text-xs uppercase tracking-widest">Aciertos</div>
+            <div id="hits" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-rose-500 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px]">
+            <div class="text-rose-100 text-xs uppercase tracking-widest">Errores</div>
+            <div id="misses" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-600 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px]">
+            <div class="text-indigo-100 text-xs uppercase tracking-widest">Frases perfectas</div>
+            <div id="perfectCount" class="text-2xl sm:text-3xl font-extrabold mt-1">0/0</div>
+            <div class="text-indigo-100/90 text-[11px] mt-1">perfectas / hechas</div>
+          </div>
+
+          <div class="rounded-2xl bg-amber-500 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px]">
+            <div class="text-amber-100 text-xs uppercase tracking-widest">Modo</div>
+            <div class="mt-2 sm:mt-3">
+              <select id="modeSelect" class="w-full rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-3 py-3 outline-none transition-colors">
+                <option value="training">Entrenamiento</option>
+                <option value="exam">Examen</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="resetBtn" class="rounded-2xl bg-red-600 hover:bg-red-700 text-white px-4 py-4 min-h-[92px] sm:min-h-[108px] text-left transition-colors shadow-sm">
+            <div class="text-red-100 text-xs uppercase tracking-widest">Partida</div>
+            <div class="mt-3 inline-flex items-center gap-2 text-lg font-bold">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 2v6h6"></path>
+                <path d="M3 8a9 9 0 1 0 3-6.7L3 4"></path>
+              </svg>
+              Reiniciar partida
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="rounded-3xl bg-white/80 border border-slate-200 p-4 sm:p-6">
+        <div>
+          <div class="flex items-center justify-between text-sm font-semibold text-slate-600 mb-2">
+            <span>Progreso de frases</span>
+            <span id="progressText">0 / 0</span>
+          </div>
+
+          <div class="h-3 rounded-full bg-slate-200 overflow-hidden">
+            <div id="progressBar" class="h-full rounded-full bg-sky-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-3xl bg-slate-50 border border-slate-200 p-4 sm:p-8 lg:p-12">
+        <div class="mb-4 sm:mb-5">
+          <p class="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">Frase actual</p>
+          <h2 id="sentenceTitle" class="text-lg sm:text-2xl font-black">Preparando...</h2>
+        </div>
+
+        <div id="sentenceContainer"
+          class="text-[1.65rem] sm:text-3xl leading-[1.8] sm:leading-loose font-medium bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 min-h-[220px] sm:min-h-[260px] overflow-hidden">
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+          <div class="grid grid-cols-1 min-[440px]:grid-cols-2 gap-3 w-full sm:w-auto">
+            <button id="checkBtn" class="w-full rounded-xl bg-emerald-600 text-white px-4 py-3 font-semibold text-sm sm:text-base">
+              Comprobar frase
+            </button>
+
+            <button id="showAnswerBtn" class="w-full rounded-xl bg-violet-600 text-white px-4 py-3 font-semibold text-sm sm:text-base">
+              Mostrar frase
+            </button>
+          </div>
+
+          <div class="w-full sm:w-auto">
+            <button id="nextBtn" class="w-full rounded-xl bg-sky-600 text-white px-4 py-3 font-semibold text-sm sm:text-base">
+              Siguiente frase
+            </button>
+          </div>
+        </div>
+
+        <div id="feedback" class="mt-4 rounded-2xl bg-slate-100 px-4 py-3 text-slate-700 font-medium text-sm sm:text-base break-words">
+          Esperando a cargar el archivo mayuscules.json...
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="resultModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4">
+    <div class="max-w-lg w-full rounded-3xl bg-white shadow-2xl p-6 sm:p-8">
+      <h3 class="text-2xl font-black">Resultado final</h3>
+      <p class="mt-2 text-slate-600">Has terminado el modo examen.</p>
+
+      <div class="grid grid-cols-2 gap-4 mt-6">
+        <div class="rounded-2xl bg-slate-900 text-white p-4">
+          <div class="text-xs uppercase tracking-[0.2em] text-slate-300">Puntos</div>
+          <div id="finalScore" class="text-3xl font-black">0</div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-600 text-white p-4">
+          <div class="text-xs uppercase tracking-[0.2em] text-emerald-100">Precisión</div>
+          <div id="finalAccuracy" class="text-3xl font-black">0%</div>
+        </div>
+
+        <div class="rounded-2xl bg-emerald-100 text-emerald-900 p-4">
+          <div class="text-xs uppercase tracking-[0.2em]">Aciertos</div>
+          <div id="finalHits" class="text-3xl font-black">0</div>
+        </div>
+
+        <div class="rounded-2xl bg-rose-100 text-rose-900 p-4">
+          <div class="text-xs uppercase tracking-[0.2em]">Errores</div>
+          <div id="finalMisses" class="text-3xl font-black">0</div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button id="closeModalBtn" class="rounded-xl bg-slate-800 text-white px-4 py-3 font-semibold">
+          Cerrar
+        </button>
+        <button id="playAgainBtn" class="rounded-xl bg-blue-600 text-white px-4 py-3 font-semibold">
+          Jugar otra vez
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const JSON_FILE = "mayuscules.json";
+    const STORAGE_KEY = "juego-mayusculas-v5-examen";
+
+    let dataset = [];
+
+    let game = {
+      currentIndex: 0,
+      score: 0,
+      hits: 0,
+      misses: 0,
+      perfect: 0,
+      completed: 0,
+      completedMap: [],
+      examMode: false,
+      foundMap: [],
+      wrongMap: [],
+      selectedMap: [],
+      checkedMap: [],
+      checkedSentence: false,
+      revealed: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const scoreEl = $("score");
+    const hitsEl = $("hits");
+    const missesEl = $("misses");
+    const perfectCountEl = $("perfectCount");
+    const modeSelectEl = $("modeSelect");
+    const progressTextEl = $("progressText");
+    const progressBarEl = $("progressBar");
+    const sentenceTitleEl = $("sentenceTitle");
+    const sentenceContainerEl = $("sentenceContainer");
+    const feedbackEl = $("feedback");
+    const resultModalEl = $("resultModal");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ game }));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+
+        const parsed = JSON.parse(raw);
+        game = {
+          currentIndex: Number(parsed.game?.currentIndex || 0),
+          score: Number(parsed.game?.score || 0),
+          hits: Number(parsed.game?.hits || 0),
+          misses: Number(parsed.game?.misses || 0),
+          perfect: Number(parsed.game?.perfect || 0),
+          completed: Number(parsed.game?.completed || 0),
+          completedMap: Array.isArray(parsed.game?.completedMap) ? parsed.game.completedMap : [],
+          examMode: !!parsed.game?.examMode,
+          foundMap: Array.isArray(parsed.game?.foundMap) ? parsed.game.foundMap : [],
+          wrongMap: Array.isArray(parsed.game?.wrongMap) ? parsed.game.wrongMap : [],
+          selectedMap: Array.isArray(parsed.game?.selectedMap) ? parsed.game.selectedMap : [],
+          checkedMap: Array.isArray(parsed.game?.checkedMap) ? parsed.game.checkedMap : [],
+          checkedSentence: !!parsed.game?.checkedSentence,
+          revealed: !!parsed.game?.revealed
+        };
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function sanitizeDataset(input) {
+      let arr = input;
+
+      if (!Array.isArray(arr) && arr && typeof arr === "object") {
+        for (const key of Object.keys(arr)) {
+          if (Array.isArray(arr[key])) {
+            arr = arr[key];
+            break;
+          }
+        }
+      }
+
+      if (!Array.isArray(arr)) {
+        throw new Error("El JSON debe ser un array o contener un array.");
+      }
+
+      const clean = arr.map((item, i) => ({
+        id: String(item.id ?? i + 1),
+        pregunta: String(item.pregunta ?? "").trim(),
+        respuesta: String(item.respuesta ?? "").trim()
+      })).filter(item => item.pregunta && item.respuesta);
+
+      if (!clean.length) {
+        throw new Error("El JSON no contiene registros válidos con 'pregunta' y 'respuesta'.");
+      }
+
+      return clean;
+    }
+
+    function isLetter(char) {
+      return !!char && char.toLowerCase() !== char.toUpperCase();
+    }
+
+    function isWordStart(text, index) {
+      const char = text[index] ?? "";
+      if (!isLetter(char)) return false;
+      if (index === 0) return true;
+
+      const prev = text[index - 1] ?? " ";
+      return !isLetter(prev);
+    }
+
+    function shouldBeUpper(index, item) {
+      const qChar = item.pregunta[index] ?? "";
+      const rChar = item.respuesta[index] ?? "";
+      return isLetter(rChar) && rChar === rChar.toUpperCase() && qChar !== rChar;
+    }
+
+    function makeBooleanGrid(source) {
+      return dataset.map((item, index) => {
+        const size = Math.max(item.pregunta.length, item.respuesta.length);
+        const existing = Array.isArray(source?.[index]) ? source[index] : [];
+        const row = new Array(size).fill(false);
+        for (let i = 0; i < size; i++) row[i] = !!existing[i];
+        return row;
+      });
+    }
+
+    function buildMaps() {
+      game.foundMap = makeBooleanGrid();
+      game.wrongMap = makeBooleanGrid();
+      game.selectedMap = makeBooleanGrid();
+      game.checkedMap = dataset.map(() => false);
+      game.completedMap = dataset.map(() => false);
+    }
+
+    function ensureMapsIntegrity() {
+      game.foundMap = makeBooleanGrid(game.foundMap);
+      game.wrongMap = makeBooleanGrid(game.wrongMap);
+      game.selectedMap = makeBooleanGrid(game.selectedMap);
+
+      if (!Array.isArray(game.checkedMap) || game.checkedMap.length !== dataset.length) {
+        game.checkedMap = dataset.map(() => false);
+      } else {
+        game.checkedMap = dataset.map((_, index) => !!game.checkedMap[index]);
+      }
+
+      if (!Array.isArray(game.completedMap) || game.completedMap.length !== dataset.length) {
+        game.completedMap = dataset.map(() => false);
+      } else {
+        game.completedMap = dataset.map((_, index) => !!game.completedMap[index]);
+      }
+
+      game.completed = game.completedMap.filter(Boolean).length;
+    }
+
+    function getCurrentItem() {
+      return dataset[game.currentIndex];
+    }
+
+    function getSentenceStarts(index) {
+      const item = dataset[index];
+      if (!item) return [];
+      const starts = [];
+
+      for (let i = 0; i < item.pregunta.length; i++) {
+        if (isWordStart(item.pregunta, i)) starts.push(i);
+      }
+
+      return starts;
+    }
+
+    function getSentenceTargets(index) {
+      const item = dataset[index];
+      if (!item) return [];
+      return getSentenceStarts(index).filter(i => shouldBeUpper(i, item));
+    }
+
+    function getSentenceFoundCount(index) {
+      const targets = getSentenceTargets(index);
+      const row = game.foundMap[index] || [];
+      return targets.filter(i => row[i]).length;
+    }
+
+    function getSentenceWrongCount(index) {
+      const starts = getSentenceStarts(index);
+      const row = game.wrongMap[index] || [];
+      return starts.filter(i => row[i]).length;
+    }
+
+    function isSentencePerfect(index) {
+      const total = getSentenceTargets(index).length;
+      const found = getSentenceFoundCount(index);
+      const wrongs = getSentenceWrongCount(index);
+      return found === total && wrongs === 0;
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = game.score;
+      hitsEl.textContent = game.hits;
+      missesEl.textContent = game.misses;
+      perfectCountEl.textContent = `${game.perfect}/${game.completed}`;
+      modeSelectEl.value = game.examMode ? "exam" : "training";
+
+      const total = dataset.length;
+      const current = total ? Math.min(game.currentIndex + 1, total) : 0;
+      progressTextEl.textContent = `${current} / ${total}`;
+      progressBarEl.style.width = total ? `${(current / total) * 100}%` : "0%";
+    }
+
+    function showFeedback(text, type = "info") {
+      const styles = {
+        info: "bg-slate-100 text-slate-700",
+        success: "bg-emerald-100 text-emerald-900",
+        error: "bg-rose-100 text-rose-900",
+        warn: "bg-amber-100 text-amber-900"
+      };
+
+      feedbackEl.className = `mt-4 rounded-2xl px-4 py-3 font-medium text-base ${styles[type] || styles.info}`;
+      feedbackEl.textContent = text;
+    }
+
+    function getSentenceAttemptSummary(index) {
+      const starts = getSentenceStarts(index);
+      const foundRow = game.foundMap[index] || [];
+      const wrongRow = game.wrongMap[index] || [];
+      const selectedRow = game.selectedMap[index] || [];
+
+      let correct = 0;
+      let errors = 0;
+      let selected = 0;
+      const targets = getSentenceTargets(index).length;
+
+      for (const startIndex of starts) {
+        if (foundRow[startIndex]) correct += 1;
+        if (wrongRow[startIndex]) errors += 1;
+        if (selectedRow[startIndex]) selected += 1;
+      }
+
+      return {
+        correct,
+        errors,
+        total: correct + errors,
+        score: correct - errors,
+        selected,
+        targets
+      };
+    }
+
+    function getExamPendingMessage(index = game.currentIndex) {
+      const summary = getSentenceAttemptSummary(index);
+      return summary.selected > 0 ? "Frase SIN revisar" : "Frase SIN revisar";
+    }
+
+    function getResultMessage(index = game.currentIndex) {
+      const summary = getSentenceAttemptSummary(index);
+      const metrics = `${summary.correct}/${summary.targets} encerts · ${summary.errors} errors · Puntuació ${summary.score}`;
+
+      if (game.examMode && !game.checkedSentence && !game.revealed) {
+        return getExamPendingMessage(index);
+      }
+
+      if (summary.total === 0) {
+        return game.examMode ? "Frase SIN revisar" : "Selecciona una casilla para empezar.";
+      }
+
+      if (summary.errors > 0) {
+        return `Hay errores en la frase - ${metrics}`;
+      }
+
+      return `Frase correcta - ${metrics}`;
+    }
+
+    function updateButtons() {
+      const hasData = dataset.length > 0;
+      $("checkBtn").disabled = !hasData;
+      $("showAnswerBtn").disabled = !hasData;
+
+      const allowNextTraining = hasData;
+      const allowNextExam = hasData && (game.checkedSentence || game.revealed);
+      const allowNext = game.examMode ? allowNextExam : allowNextTraining;
+
+      $("nextBtn").disabled = !allowNext;
+      $("nextBtn").className = allowNext
+        ? "rounded-xl bg-sky-600 text-white px-4 py-3 font-semibold"
+        : "rounded-xl bg-slate-300 text-slate-500 px-4 py-3 font-semibold cursor-not-allowed";
+    }
+
+    function renderSentence() {
+      sentenceContainerEl.innerHTML = "";
+
+      if (!dataset.length) {
+        sentenceTitleEl.textContent = "Sin datos";
+        sentenceContainerEl.textContent = "No se pudo cargar mayuscules.json.";
+        updateHUD();
+        updateButtons();
+        return;
+      }
+
+      const item = getCurrentItem();
+      const starts = new Set(getSentenceStarts(game.currentIndex));
+      const foundRow = game.foundMap[game.currentIndex] || [];
+      const wrongRow = game.wrongMap[game.currentIndex] || [];
+      const selectedRow = game.selectedMap[game.currentIndex] || [];
+
+      sentenceTitleEl.textContent = `Frase ${game.currentIndex + 1}`;
+
+      for (let i = 0; i < item.pregunta.length; i++) {
+        const qChar = item.pregunta[i];
+        const rChar = item.respuesta[i] ?? qChar;
+        const isStart = starts.has(i);
+        const isTarget = shouldBeUpper(i, item);
+        const isFound = !!foundRow[i];
+        const isWrong = !!wrongRow[i];
+        const isSelected = !!selectedRow[i];
+
+        const span = document.createElement("span");
+        span.className = "letter";
+
+        if (qChar === " ") {
+          span.textContent = " ";
+          sentenceContainerEl.appendChild(span);
+          continue;
+        }
+
+        if (isStart) {
+          span.classList.add("letter-clickable", "letter-start");
+          span.addEventListener("click", () => handleStartClick(i));
+        } else {
+          span.classList.add("letter-normal");
+        }
+
+        span.textContent = game.revealed ? rChar : qChar;
+
+        if (game.examMode) {
+          if (game.checkedSentence) {
+            if (isFound && isTarget) {
+              span.textContent = rChar;
+              span.classList.remove("letter-start");
+              span.classList.add("letter-correct");
+            } else if (isWrong) {
+              span.classList.remove("letter-start");
+              span.classList.add("letter-error");
+            }
+          } else if (isSelected) {
+            span.classList.remove("letter-start");
+            span.classList.add("letter-selected");
+          }
+        } else {
+          if (isFound && isTarget) {
+            span.textContent = rChar;
+            span.classList.remove("letter-start");
+            span.classList.add("letter-correct");
+          } else if (isWrong) {
+            span.classList.remove("letter-start");
+            span.classList.add("letter-error");
+          }
+        }
+
+        if (game.revealed) {
+          span.textContent = rChar;
+        }
+
+        sentenceContainerEl.appendChild(span);
+      }
+
+      updateHUD();
+      updateButtons();
+      if (dataset.length) {
+        if (game.revealed) {
+          showFeedback(item.respuesta, "warn");
+        } else {
+          const summary = getSentenceAttemptSummary(game.currentIndex);
+          if (game.examMode && !game.checkedSentence) {
+            showFeedback("Frase SIN revisar", "info");
+          } else if (summary.total > 0) {
+            showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
+          } else if (game.examMode) {
+            showFeedback("Frase SIN revisar", "info");
+          } else {
+            showFeedback("Selecciona una casilla para empezar.", "info");
+          }
+        }
+      }
+    }
+
+    function render() {
+      renderSentence();
+    }
+
+    function handleTrainingClick(index) {
+      const item = getCurrentItem();
+      const foundRow = game.foundMap[game.currentIndex];
+      const wrongRow = game.wrongMap[game.currentIndex];
+
+      if (foundRow[index] || wrongRow[index]) return;
+
+      if (shouldBeUpper(index, item)) {
+        foundRow[index] = true;
+        game.score += 1;
+        game.hits += 1;
+        showFeedback(getResultMessage(game.currentIndex), "success");
+      } else {
+        wrongRow[index] = true;
+        game.score -= 1;
+        game.misses += 1;
+        showFeedback(getResultMessage(game.currentIndex), "error");
+      }
+
+      saveState();
+      render();
+    }
+
+    function handleExamClick(index) {
+      if (game.checkedSentence || game.revealed) return;
+
+      const selectedRow = game.selectedMap[game.currentIndex];
+      selectedRow[index] = !selectedRow[index];
+
+      showFeedback("Frase SIN revisar", "info");
+      saveState();
+      render();
+    }
+
+    function handleStartClick(index) {
+      if (!dataset.length) return;
+      if (game.examMode) {
+        handleExamClick(index);
+      } else {
+        handleTrainingClick(index);
+      }
+    }
+
+    function checkSentence() {
+      if (!dataset.length) return;
+
+      if (game.examMode) {
+        if (game.checkedSentence) {
+          const summary = getSentenceAttemptSummary(game.currentIndex);
+          showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
+          render();
+          return;
+        }
+
+        const item = getCurrentItem();
+        const starts = getSentenceStarts(game.currentIndex);
+        const selectedRow = game.selectedMap[game.currentIndex];
+        const foundRow = game.foundMap[game.currentIndex];
+        const wrongRow = game.wrongMap[game.currentIndex];
+
+        for (const index of starts) {
+          foundRow[index] = false;
+          wrongRow[index] = false;
+        }
+
+        for (const index of starts) {
+          if (!selectedRow[index]) continue;
+
+          if (shouldBeUpper(index, item)) {
+            foundRow[index] = true;
+            game.score += 1;
+            game.hits += 1;
+          } else {
+            wrongRow[index] = true;
+            game.score -= 1;
+            game.misses += 1;
+          }
+        }
+
+        game.checkedSentence = true;
+        game.checkedMap[game.currentIndex] = true;
+
+        const summary = getSentenceAttemptSummary(game.currentIndex);
+        showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
+        saveState();
+        render();
+        return;
+      }
+
+      const summary = getSentenceAttemptSummary(game.currentIndex);
+      if (summary.total === 0) {
+        showFeedback("Selecciona una casilla para empezar.", "info");
+      } else {
+        showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
+      }
+      saveState();
+      render();
+    }
+
+    function revealAnswer() {
+      if (!dataset.length) return;
+      const item = getCurrentItem();
+
+      game.revealed = true;
+      game.checkedSentence = false;
+
+      showFeedback(item.respuesta, "warn");
+      saveState();
+      render();
+    }
+
+    function goNext() {
+      if (!dataset.length) return;
+
+      if (game.examMode && !game.checkedSentence && !game.revealed) {
+        showFeedback("Primero debes pulsar “Comprobar frase”.", "error");
+        return;
+      }
+
+      if (!game.completedMap[game.currentIndex]) {
+        game.completedMap[game.currentIndex] = true;
+        game.completed = game.completedMap.filter(Boolean).length;
+        if (isSentencePerfect(game.currentIndex)) {
+          game.perfect += 1;
+        }
+      }
+
+      if (game.currentIndex >= dataset.length - 1) {
+        if (game.examMode) {
+          openResultModal();
+        } else {
+          const summary = getSentenceAttemptSummary(game.currentIndex);
+          showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
+        }
+        saveState();
+        render();
+        return;
+      }
+
+      game.currentIndex += 1;
+      game.revealed = false;
+      game.checkedSentence = !!game.checkedMap[game.currentIndex];
+
+      showFeedback(
+        game.examMode ? "Frase SIN revisar" : "Selecciona una casilla para empezar.",
+        "info"
+      );
+
+      saveState();
+      render();
+    }
+
+    function resetGame() {
+      if (!dataset.length) return;
+      game.currentIndex = 0;
+      game.score = 0;
+      game.hits = 0;
+      game.misses = 0;
+      game.perfect = 0;
+      game.completed = 0;
+      game.examMode = modeSelectEl.value === "exam";
+      game.checkedSentence = false;
+      game.revealed = false;
+      buildMaps();
+      showFeedback(game.examMode ? "Frase SIN revisar" : "Selecciona una casilla para empezar.", "info");
+      saveState();
+      render();
+    }
+
+    function changeMode(value) {
+      game.examMode = value === "exam";
+      game.currentIndex = 0;
+      game.score = 0;
+      game.hits = 0;
+      game.misses = 0;
+      game.perfect = 0;
+      game.completed = 0;
+      game.checkedSentence = false;
+      game.revealed = false;
+      buildMaps();
+
+      showFeedback(
+        game.examMode
+          ? "Frase SIN revisar"
+          : "Selecciona una casilla para empezar.",
+        "info"
+      );
+
+      saveState();
+      render();
+    }
+
+    function openResultModal() {
+      const totalAttempts = game.hits + game.misses;
+      const accuracy = totalAttempts > 0 ? Math.round((game.hits / totalAttempts) * 100) : 100;
+
+      $("finalScore").textContent = game.score;
+      $("finalHits").textContent = game.hits;
+      $("finalMisses").textContent = game.misses;
+      $("finalAccuracy").textContent = `${accuracy}%`;
+
+      resultModalEl.classList.remove("hidden");
+      resultModalEl.classList.add("flex");
+    }
+
+    function closeResultModal() {
+      resultModalEl.classList.add("hidden");
+      resultModalEl.classList.remove("flex");
+    }
+
+    async function loadDataset() {
+      const response = await fetch(`./${JSON_FILE}`, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`No se pudo cargar ${JSON_FILE} (HTTP ${response.status}).`);
+      }
+      const json = await response.json();
+      dataset = sanitizeDataset(json);
+    }
+
+    async function init() {
+      loadState();
+
+      try {
+        await loadDataset();
+        ensureMapsIntegrity();
+
+        if (!game.foundMap.length || game.foundMap.length !== dataset.length) {
+          buildMaps();
+        }
+
+        if (game.currentIndex >= dataset.length) {
+          game.currentIndex = 0;
+        }
+
+        modeSelectEl.value = game.examMode ? "exam" : "training";
+        showFeedback(game.examMode ? "Frase SIN revisar" : "Selecciona una casilla para empezar.", "info");
+        render();
+        saveState();
+      } catch (error) {
+        dataset = [];
+        showFeedback("No se pudo cargar mayuscules.json. Pon el archivo en la misma carpeta y abre la app desde servidor local.", "error");
+        render();
+      }
+    }
+
+    $("checkBtn").addEventListener("click", checkSentence);
+    $("showAnswerBtn").addEventListener("click", revealAnswer);
+    $("nextBtn").addEventListener("click", goNext);
+    $("resetBtn").addEventListener("click", resetGame);
+    $("closeModalBtn").addEventListener("click", closeResultModal);
+
+    $("playAgainBtn").addEventListener("click", () => {
+      closeResultModal();
+      resetGame();
+    });
+
+    modeSelectEl.addEventListener("change", (e) => {
+      changeMode(e.target.value);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (!resultModalEl.classList.contains("hidden")) {
+          closeResultModal();
+        } else {
+          checkSentence();
+        }
+      }
+
+      if (e.key === "ArrowRight") {
+        goNext();
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
