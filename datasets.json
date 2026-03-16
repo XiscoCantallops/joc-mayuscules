@@ -1,0 +1,17 @@
+[
+{
+  "label": "Exercisis",
+  "file": "mayuscules.json",
+  "mode": "examen"
+},
+{
+  "label": "Models 2014-2019",
+  "file": "models_2014-2019.json",
+  "mode": "examen"
+},
+{
+  "label": "Models 2020-2025",
+  "file": "models_2020_2025.json",
+  "mode": "examen"
+}
+]

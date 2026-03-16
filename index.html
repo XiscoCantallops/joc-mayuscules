@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Juego de Mayúsculas v9</title>
+  <title>Joc de Majúscules v10</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --mobile-sentence-size: 0.88rem;
+      --mobile-sentence-size: 0.92rem;
     }
 
     body {
@@ -23,8 +23,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 0.88em;
-      padding: 0.06rem 0.16rem;
+      min-width: 0.8em;
+      padding: 0.05rem 0.11rem;
       border-radius: 0.42rem;
       border: 1px solid transparent;
       white-space: pre;
@@ -61,6 +61,13 @@
       font-weight: 700;
     }
 
+    .letter-missed {
+      background: #fed7aa;
+      color: #9a3412;
+      border-color: rgba(194, 65, 12, 0.28);
+      font-weight: 700;
+    }
+
     .letter-normal {
       color: #0f172a;
     }
@@ -70,198 +77,180 @@
       flex-wrap: nowrap;
       align-items: flex-end;
       white-space: nowrap;
-      margin-right: 0.24em;
-      margin-bottom: 0.20em;
+      margin-right: 0.34em;
+      margin-bottom: 0.12em;
       max-width: 100%;
     }
 
     .btn-touch {
-      min-height: 48px;
+      min-height: 40px;
     }
 
     @media (max-width: 640px) {
       .letter {
-        min-width: 0.82em;
-        padding: 0.04rem 0.13rem;
+        min-width: 0.76em;
+        padding: 0.03rem 0.09rem;
         border-radius: 0.38rem;
       }
 
       .sentence-word {
-        margin-right: 0.14em;
-        margin-bottom: 0.14em;
+        margin-right: 0.3em;
+        margin-bottom: 0.12em;
       }
 
       #sentenceContainer {
         font-size: var(--mobile-sentence-size);
-        line-height: 1.7;
-        letter-spacing: -0.01em;
+        line-height: 1.72;
+        letter-spacing: -0.03em;
       }
     }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-100 via-stone-100 to-amber-50 text-slate-800">
-  <div class="max-w-5xl mx-auto p-2 sm:p-4 lg:p-6">
-    <div class="glass rounded-[1.8rem] shadow-xl border border-white/60 overflow-hidden p-3 sm:p-6 space-y-4">
+  <div class="max-w-5xl mx-auto p-1.5 sm:p-3 lg:p-5 min-h-screen">
+    <div class="glass rounded-[1.6rem] shadow-xl border border-white/60 overflow-hidden p-2 sm:p-4 space-y-2.5 min-h-[calc(100vh-0.75rem)] sm:min-h-0 flex flex-col">
 
-      <section class="rounded-[1.6rem] bg-white/85 border border-slate-200 p-3 sm:p-6">
-        <div class="flex flex-col gap-2 sm:gap-3">
+      
+      <section class="rounded-[1.4rem] bg-white/85 border border-slate-200 p-2 sm:p-2.5">
+        <h1 class="text-[13px] sm:text-lg font-black tracking-tight mb-1">Joc de Majúscules</h1>
+
+        <div class="space-y-1.5">
+          <select id="jsonSelect" class="w-full rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-medium px-3 py-1 text-[12px] sm:text-[13px] outline-none">
+            <option value="">Carregant datasets...</option>
+          </select>
+
           <div>
-            <h1 class="text-lg sm:text-3xl font-black tracking-tight">Juego de Mayúsculas</h1>
-            <p class="mt-1 text-[11px] sm:text-sm text-slate-600 max-w-2xl leading-snug">
-              Entrenamiento corrige al instante. Examen selecciona y luego comprueba toda la frase.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-2 sm:gap-3 items-end">
-            <div>
-              <label for="jsonSelect" class="block text-[11px] sm:text-xs uppercase tracking-[0.16em] font-bold text-slate-500 mb-1">Archivo JSON</label>
-              <select id="jsonSelect" class="w-full rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-semibold px-3 py-2.5 text-sm outline-none">
-                <option value="mayuscules.json">mayuscules.json</option>
-                <option value="mayuscules-examen.json">mayuscules-examen.json</option>
-              </select>
-            </div>
-            <button id="reloadJsonBtn" class="btn-touch rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 font-semibold text-sm transition-colors">
-              Cargar archivo
-            </button>
+            <select id="modeSelect" class="w-full rounded-2xl bg-slate-100 border border-slate-200 text-slate-800 font-medium px-3 py-1 text-[12px] sm:text-[13px] outline-none">
+              <option value="training">Entrenament</option>
+              <option value="exam">Examen</option>
+            </select>
           </div>
         </div>
       </section>
 
-      <section class="rounded-[1.6rem] bg-white/85 border border-slate-200 p-3 sm:p-5">
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
-          <div class="rounded-2xl bg-slate-900 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px]">
-            <div class="text-slate-300 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Puntos</div>
-            <div id="score" class="text-base sm:text-3xl font-extrabold mt-1">0</div>
+      <section class="rounded-[1.4rem] bg-white/85 border border-slate-200 p-2 sm:p-3">
+        <div class="grid grid-cols-4 gap-1.5">
+          <div class="rounded-2xl bg-slate-900 text-white p-1.5 min-h-[46px] sm:min-h-[58px]">
+            <div class="text-slate-300 text-[8.5px] uppercase font-semibold tracking-[0.14em]">Punts</div>
+            <div id="score" class="text-lg sm:text-xl font-extrabold mt-0.5">0</div>
           </div>
 
-          <div class="rounded-2xl bg-emerald-600 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px]">
-            <div class="text-emerald-100 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Aciertos</div>
-            <div id="hits" class="text-base sm:text-3xl font-extrabold mt-1">0</div>
+          <div class="rounded-2xl bg-emerald-600 text-white p-1.5 min-h-[46px] sm:min-h-[58px]">
+            <div class="text-emerald-200 text-[8.5px] uppercase font-semibold tracking-[0.14em]">Encerts</div>
+            <div id="hits" class="text-lg sm:text-xl font-extrabold mt-0.5">0</div>
           </div>
 
-          <div class="rounded-2xl bg-rose-500 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px]">
-            <div class="text-rose-100 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Errores</div>
-            <div id="misses" class="text-base sm:text-3xl font-extrabold mt-1">0</div>
+          <div class="rounded-2xl bg-rose-500 text-white p-1.5 min-h-[46px] sm:min-h-[58px]">
+            <div class="text-rose-200 text-[8.5px] uppercase font-semibold tracking-[0.14em]">Errors</div>
+            <div id="misses" class="text-lg sm:text-xl font-extrabold mt-0.5">0</div>
           </div>
 
-          <div class="rounded-2xl bg-indigo-600 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px]">
-            <div class="text-indigo-100 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Frases perfectas</div>
-            <div id="perfectCount" class="text-base sm:text-3xl font-extrabold mt-1">0/0</div>
+          <div class="rounded-2xl bg-indigo-600 text-white p-1.5 min-h-[46px] sm:min-h-[58px]">
+            <div class="text-indigo-200 text-[8.5px] uppercase font-semibold tracking-[0.14em]">Perfectes</div>
+            <div id="perfectCount" class="text-lg sm:text-xl font-extrabold mt-0.5">0/0</div>
           </div>
+        </div>
+      </section>
 
-          <div class="rounded-2xl bg-amber-500 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px]">
-            <div class="text-amber-100 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Modo</div>
-            <div class="mt-1.5 sm:mt-3">
-              <select id="modeSelect" class="w-full rounded-xl bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2 py-2 sm:px-3 sm:py-3 text-[10px] sm:text-base outline-none transition-colors">
-                <option value="training">Entrenamiento</option>
-                <option value="exam">Examen</option>
-              </select>
-            </div>
+      <section class="rounded-[1.4rem] bg-white/85 border border-slate-200 p-2 sm:p-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="text-[8.5px] sm:text-[10px] uppercase tracking-[0.16em] text-slate-500 font-bold">Progrés de frases</div>
+          <div id="progressCounter" class="text-[12px] sm:text-[13px] font-bold text-slate-500">0/0</div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div class="flex-1 h-2 sm:h-2.5 rounded-full bg-slate-200 overflow-hidden">
+            <div id="progressBar" class="h-full rounded-full bg-sky-600 transition-all duration-300" style="width:0%"></div>
           </div>
-
-          <button id="resetBtn" class="rounded-2xl bg-red-600 hover:bg-red-700 text-white px-2 py-2.5 sm:px-4 sm:py-4 min-h-[64px] sm:min-h-[100px] text-left transition-colors shadow-sm">
-            <div class="text-red-100 text-[8px] sm:text-[11px] uppercase tracking-[0.16em] sm:tracking-[0.2em]">Partida</div>
-            <div class="mt-1.5 sm:mt-3 inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-lg font-bold leading-tight">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3 2v6h6"></path>
-                <path d="M3 8a9 9 0 1 0 3-6.7L3 4"></path>
-              </svg>
-              Reiniciar
-            </div>
+          <button id="resetBtn" class="w-7 h-7 shrink-0 rounded-lg bg-red-600 hover:bg-red-700 text-white flex items-center justify-center p-1.5 transition-colors" aria-label="Reinicia" title="Reinicia">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 .49-9.36L1 10"></path>
+            </svg>
           </button>
         </div>
       </section>
 
-      <section class="rounded-[1.6rem] bg-white/85 border border-slate-200 p-3 sm:p-5">
-        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-600 mb-2">
-          <span>Progreso de frases</span>
-          <span id="progressText">0 / 0</span>
-        </div>
-        <div class="h-2.5 sm:h-3 rounded-full bg-slate-200 overflow-hidden">
-          <div id="progressBar" class="h-full rounded-full bg-sky-600 transition-all duration-300" style="width:0%"></div>
-        </div>
-      </section>
-
-      <section class="rounded-[1.6rem] bg-slate-50 border border-slate-200 p-3 sm:p-6 lg:p-8">
+<section class="rounded-[1.4rem] bg-slate-50 border border-slate-200 p-2.5 sm:p-4 lg:p-6 flex-1 flex flex-col min-h-0">
         <div class="mb-3 sm:mb-4">
-          <p class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">Frase actual</p>
-          <h2 id="sentenceTitle" class="text-xl sm:text-2xl font-black leading-tight">Preparando...</h2>
+          <p class="text-[8.5px] sm:text-[10px] uppercase tracking-[0.16em] text-slate-500 font-bold">FRASE ACTUAL</p>
+          <div id="sentenceSource" class="mt-1 text-[11px] sm:text-xs text-slate-500 italic min-h-[1rem]"></div>
         </div>
 
         <div id="sentenceContainer"
-          class="text-[0.88rem] sm:text-[1.55rem] lg:text-[1.95rem] leading-[1.7] sm:leading-[1.85] tracking-tight font-medium bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 min-h-[130px] sm:min-h-[200px] overflow-hidden">
+          class="flex-1 text-[0.95rem] sm:text-[1.5rem] lg:text-[1.9rem] leading-[1.7] sm:leading-[1.8] font-medium bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 min-h-[240px] sm:min-h-[320px] overflow-hidden">
         </div>
 
-        <div class="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
-          <button id="checkBtn" class="btn-touch w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-2 sm:px-4 py-3 font-semibold text-[11px] sm:text-base whitespace-nowrap transition-colors">
-            <span class="sm:hidden">Comprobar</span>
-            <span class="hidden sm:inline">Comprobar frase</span>
+        <div class="mt-2.5 grid grid-cols-3 gap-1.5 sm:gap-2">
+          <button id="checkBtn" class="btn-touch w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-2 sm:px-4 py-2.5 font-semibold text-[10px] sm:text-sm whitespace-nowrap transition-colors">
+            <span class="sm:hidden">Comprova</span>
+            <span class="hidden sm:inline">Comprova la frase</span>
           </button>
 
-          <button id="showAnswerBtn" class="btn-touch w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white px-2 sm:px-4 py-3 font-semibold text-[11px] sm:text-base whitespace-nowrap transition-colors">
-            <span class="sm:hidden">Mostrar</span>
-            <span class="hidden sm:inline">Mostrar frase</span>
+          <button id="showAnswerBtn" class="btn-touch w-full rounded-xl bg-violet-600 hover:bg-violet-700 text-white px-2 sm:px-4 py-2.5 font-semibold text-[10px] sm:text-sm whitespace-nowrap transition-colors">
+            <span class="sm:hidden">Mostra</span>
+            <span class="hidden sm:inline">Mostra la frase</span>
           </button>
 
-          <button id="nextBtn" class="btn-touch w-full rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-2 sm:px-4 py-3 font-semibold text-[11px] sm:text-base whitespace-nowrap transition-colors">
-            <span class="sm:hidden">Siguiente</span>
-            <span class="hidden sm:inline">Siguiente frase</span>
+          <button id="nextBtn" class="btn-touch w-full rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-2 sm:px-4 py-2.5 font-semibold text-[10px] sm:text-sm whitespace-nowrap transition-colors">
+            <span class="sm:hidden">Següent</span>
+            <span class="hidden sm:inline">Següent frase</span>
           </button>
         </div>
 
-        <div id="feedback" class="mt-4 rounded-2xl bg-slate-100 px-4 py-3 text-slate-700 font-medium text-xs sm:text-base break-words">
-          Esperando a cargar un archivo JSON...
+        <div id="feedback" class="mt-2 rounded-2xl px-3 py-2 bg-slate-100 text-slate-700 font-medium text-[10px] sm:text-xs whitespace-nowrap overflow-hidden">
+          Esperant carregar un arxiu JSON...
         </div>
       </section>
     </div>
   </div>
 
-  <div id="resultModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4">
-    <div class="max-w-lg w-full rounded-3xl bg-white shadow-2xl p-6 sm:p-8">
-      <h3 class="text-2xl font-black">Resultado final</h3>
-      <p class="mt-2 text-slate-600">Has terminado el modo examen.</p>
+  <div id="resultModal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-slate-200">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold">Resultat final</p>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">Has acabat l’examen</h3>
+        </div>
+        <button id="closeModalBtn" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Tanca
+        </button>
+      </div>
 
-      <div class="grid grid-cols-2 gap-4 mt-6">
+      <p class="mt-4 text-slate-600">Has acabat el mode examen.</p>
+
+      <div class="mt-6 grid grid-cols-2 gap-3">
         <div class="rounded-2xl bg-slate-900 text-white p-4">
-          <div class="text-xs uppercase tracking-[0.2em] text-slate-300">Puntos</div>
-          <div id="finalScore" class="text-3xl font-black">0</div>
+          <div class="text-slate-300 text-xs uppercase tracking-[0.16em]">Punts</div>
+          <div id="finalScore" class="text-3xl font-black mt-1">0</div>
         </div>
-
-        <div class="rounded-2xl bg-emerald-600 text-white p-4">
-          <div class="text-xs uppercase tracking-[0.2em] text-emerald-100">Precisión</div>
-          <div id="finalAccuracy" class="text-3xl font-black">0%</div>
+        <div class="rounded-2xl bg-sky-50 border border-sky-100 p-4">
+          <div class="text-sky-700 text-xs uppercase tracking-[0.16em]">Precisió</div>
+          <div id="finalAccuracy" class="text-3xl font-black mt-1 text-sky-900">0%</div>
         </div>
-
-        <div class="rounded-2xl bg-emerald-100 text-emerald-900 p-4">
-          <div class="text-xs uppercase tracking-[0.2em]">Aciertos</div>
-          <div id="finalHits" class="text-3xl font-black">0</div>
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-4">
+          <div class="text-emerald-700 text-xs uppercase tracking-[0.16em]">Encerts</div>
+          <div id="finalHits" class="text-3xl font-black mt-1 text-emerald-900">0</div>
         </div>
-
-        <div class="rounded-2xl bg-rose-100 text-rose-900 p-4">
-          <div class="text-xs uppercase tracking-[0.2em]">Errores</div>
-          <div id="finalMisses" class="text-3xl font-black">0</div>
+        <div class="rounded-2xl bg-rose-50 border border-rose-100 p-4">
+          <div class="text-rose-700 text-xs uppercase tracking-[0.16em]">Errors</div>
+          <div id="finalMisses" class="text-3xl font-black mt-1 text-rose-900">0</div>
         </div>
       </div>
 
-      <div class="mt-6 flex flex-wrap gap-3">
-        <button id="closeModalBtn" class="rounded-xl bg-slate-800 text-white px-4 py-3 font-semibold">
-          Cerrar
-        </button>
-        <button id="playAgainBtn" class="rounded-xl bg-blue-600 text-white px-4 py-3 font-semibold">
-          Jugar otra vez
-        </button>
-      </div>
+      <button id="playAgainBtn" class="mt-6 w-full rounded-2xl bg-slate-900 hover:bg-slate-950 text-white px-4 py-3 font-semibold">
+        Torna a jugar
+      </button>
     </div>
   </div>
 
   <script>
-    const DEFAULT_JSON_FILE = "mayuscules.json";
-    const JSON_OPTIONS = ["mayuscules.json", "mayuscules-examen.json"];
-    const SETTINGS_KEY = "juego-mayusculas-v9-settings";
-    const STORAGE_PREFIX = "juego-mayusculas-v9::";
+    const DATASETS_FILE = "datasets.json";
+    const SETTINGS_KEY = "joc-majuscules-v10-settings";
+    const STORAGE_PREFIX = "joc-majuscules-v10::";
 
+    let datasetsList = [];
     let dataset = [];
-    let currentJsonFile = DEFAULT_JSON_FILE;
+    let currentJsonFile = "";
 
     let game = createEmptyGame();
 
@@ -292,14 +281,18 @@
     const perfectCountEl = $("perfectCount");
     const modeSelectEl = $("modeSelect");
     const jsonSelectEl = $("jsonSelect");
-    const progressTextEl = $("progressText");
+    const progressCounterEl = $("progressCounter");
     const progressBarEl = $("progressBar");
-    const sentenceTitleEl = $("sentenceTitle");
+        const sentenceSourceEl = $("sentenceSource");
     const sentenceContainerEl = $("sentenceContainer");
     const feedbackEl = $("feedback");
     const resultModalEl = $("resultModal");
 
-    function getStorageKey(file = currentJsonFile) {
+    function currentDatasetMeta() {
+      return datasetsList.find(item => item.file === currentJsonFile) || null;
+    }
+
+    function getStorageKey(file = currentJsonFile || "sense-fitxer") {
       return `${STORAGE_PREFIX}${file}`;
     }
 
@@ -312,18 +305,24 @@
         const raw = localStorage.getItem(SETTINGS_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (JSON_OPTIONS.includes(parsed.currentJsonFile)) {
+        if (typeof parsed.currentJsonFile === "string") {
           currentJsonFile = parsed.currentJsonFile;
         }
       } catch {}
     }
 
     function saveState() {
+      if (!currentJsonFile) return;
       localStorage.setItem(getStorageKey(), JSON.stringify({ game }));
       saveSettings();
     }
 
     function loadState() {
+      if (!currentJsonFile) {
+        game = createEmptyGame();
+        return false;
+      }
+
       try {
         const raw = localStorage.getItem(getStorageKey());
         if (!raw) {
@@ -368,19 +367,50 @@
       }
 
       if (!Array.isArray(arr)) {
-        throw new Error("El JSON debe ser un array o contener un array.");
+        throw new Error("El JSON ha de ser un array o contenir un array.");
       }
 
       const clean = arr.map((item, i) => ({
         id: String(item.id ?? i + 1),
-        any_model: String(item.any_model ?? item.anyModel ?? "").trim(),
-        font_pdf: String(item.font_pdf ?? item.fontPdf ?? "").trim(),
-        pregunta: String(item.pregunta ?? item.question ?? "").trim(),
+        font: String(item.font ?? item.fuente ?? item.font_pdf ?? item.fontPdf ?? "").trim(),
+        pregunta: String(item.pregunta ?? item.question ?? item.texto ?? "").trim(),
         respuesta: String(item.respuesta ?? item.answer ?? "").trim()
       })).filter(item => item.pregunta && item.respuesta);
 
       if (!clean.length) {
-        throw new Error("El JSON no contiene registros válidos con 'pregunta' y 'respuesta'.");
+        throw new Error("El JSON no conté registres vàlids amb 'pregunta' i 'respuesta'.");
+      }
+
+      return clean;
+    }
+
+    function sanitizeDatasetsConfig(input) {
+      let arr = input;
+
+      if (!Array.isArray(arr) && input && typeof input === "object") {
+        arr = input.datasets || input.files || input.items || [];
+      }
+
+      if (!Array.isArray(arr)) {
+        throw new Error("datasets.json ha de ser un array.");
+      }
+
+      const clean = arr.map((item, index) => {
+        if (typeof item === "string") {
+          return {
+            label: item,
+            file: item
+          };
+        }
+
+        return {
+          label: String(item.label ?? item.nom ?? item.name ?? item.file ?? item.path ?? `Dataset ${index + 1}`).trim(),
+          file: String(item.file ?? item.path ?? item.url ?? "").trim()
+        };
+      }).filter(item => item.file);
+
+      if (!clean.length) {
+        throw new Error("datasets.json no conté fitxers vàlids.");
       }
 
       return clean;
@@ -492,7 +522,7 @@
 
       const total = dataset.length;
       const current = total ? Math.min(game.currentIndex + 1, total) : 0;
-      progressTextEl.textContent = `${current} / ${total}`;
+      progressCounterEl.textContent = `${current}/${total}`;
       progressBarEl.style.width = total ? `${(current / total) * 100}%` : "0%";
     }
 
@@ -536,27 +566,27 @@
 
     function getResultMessage(index = game.currentIndex) {
       const summary = getSentenceAttemptSummary(index);
-      const metrics = `${summary.correct}/${summary.targets} encerts · ${summary.errors} errors · Puntuació ${summary.score}`;
+      const metrics = `${summary.correct}/${summary.targets} encerts · ${summary.errors} errors · ${summary.score} punts`;
 
       if (game.examMode && !game.checkedSentence && !game.revealed) {
-        return "Frase SIN revisar";
+        return "Frase sense revisar";
       }
 
       if (summary.total === 0) {
-        return game.examMode ? "Frase SIN revisar" : "Selecciona una casilla para empezar.";
+        return game.examMode ? "Frase sense revisar" : "Selecciona per començar.";
       }
 
       if (summary.errors > 0) {
-        return `Hay errores en la frase - ${metrics}`;
+        return `Amb errors · ${metrics}`;
       }
 
-      return `Frase correcta - ${metrics}`;
+      return `Correcta · ${metrics}`;
     }
 
     function getNextButtonClass(enabled) {
       return enabled
-        ? "btn-touch w-full rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-2 sm:px-4 py-3 font-semibold text-[11px] sm:text-base whitespace-nowrap transition-colors"
-        : "btn-touch w-full rounded-xl bg-slate-300 text-slate-500 px-2 sm:px-4 py-3 font-semibold text-[11px] sm:text-base whitespace-nowrap cursor-not-allowed";
+        ? "btn-touch w-full rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-2 sm:px-4 py-2.5 font-semibold text-[10px] sm:text-sm whitespace-nowrap transition-colors"
+        : "btn-touch w-full rounded-xl bg-slate-300 text-slate-500 px-2 sm:px-4 py-2.5 font-semibold text-[10px] sm:text-sm whitespace-nowrap cursor-not-allowed";
     }
 
     function updateButtons() {
@@ -576,7 +606,7 @@
       sentenceContainerEl.innerHTML = "";
 
       if (!dataset.length) {
-        sentenceTitleEl.textContent = "Sin datos";
+        sentenceSourceEl.textContent = "";
         sentenceContainerEl.textContent = "";
         updateHUD();
         updateButtons();
@@ -589,7 +619,7 @@
       const wrongRow = game.wrongMap[game.currentIndex] || [];
       const selectedRow = game.selectedMap[game.currentIndex] || [];
 
-      sentenceTitleEl.textContent = `Frase ${game.currentIndex + 1}`;
+      sentenceSourceEl.textContent = item.font || "";
 
       let wordEl = null;
 
@@ -618,6 +648,7 @@
         const isFound = !!foundRow[i];
         const isWrong = !!wrongRow[i];
         const isSelected = !!selectedRow[i];
+        const isMissedReveal = game.revealed && isTarget && !isFound;
 
         const span = document.createElement("span");
         span.className = "letter";
@@ -642,8 +673,13 @@
               span.classList.add("letter-error");
             }
           } else if (isSelected) {
-            span.classList.remove("letter-start");
-            span.classList.add("letter-selected");
+            if (isWrong) {
+              span.classList.remove("letter-start");
+              span.classList.add("letter-error");
+            } else {
+              span.classList.remove("letter-start");
+              span.classList.add("letter-selected");
+            }
           }
         } else {
           if (isFound && isTarget) {
@@ -658,6 +694,10 @@
 
         if (game.revealed) {
           span.textContent = rChar;
+          if (isMissedReveal) {
+            span.classList.remove("letter-start", "letter-selected", "letter-correct", "letter-error");
+            span.classList.add("letter-missed");
+          }
         }
 
         wordEl.appendChild(span);
@@ -673,13 +713,13 @@
       } else {
         const summary = getSentenceAttemptSummary(game.currentIndex);
         if (game.examMode && !game.checkedSentence) {
-          showFeedback("Frase SIN revisar", "info");
+          showFeedback("Frase sense revisar", "info");
         } else if (summary.total > 0) {
           showFeedback(getResultMessage(game.currentIndex), summary.errors > 0 ? "error" : "success");
         } else if (game.examMode) {
-          showFeedback("Frase SIN revisar", "info");
+          showFeedback("Frase sense revisar", "info");
         } else {
-          showFeedback("Selecciona una casilla para empezar.", "info");
+          showFeedback("Selecciona una casella per començar.", "info");
         }
       }
     }
@@ -711,8 +751,13 @@
 
     function handleExamClick(index) {
       if (game.checkedSentence || game.revealed) return;
+
       const selectedRow = game.selectedMap[game.currentIndex];
+      const wrongRow = game.wrongMap[game.currentIndex];
+
       selectedRow[index] = !selectedRow[index];
+      wrongRow[index] = false;
+
       saveState();
       render();
     }
@@ -748,6 +793,7 @@
 
         for (const index of starts) {
           if (!selectedRow[index]) continue;
+
           if (shouldBeUpper(index, item)) {
             foundRow[index] = true;
             game.score += 1;
@@ -782,7 +828,7 @@
       if (!dataset.length) return;
 
       if (game.examMode && !game.checkedSentence && !game.revealed) {
-        showFeedback("Primero debes pulsar “Comprobar frase”.", "error");
+        showFeedback("Primer has de prémer “Comprova la frase”.", "error");
         return;
       }
 
@@ -850,10 +896,35 @@
       resultModalEl.classList.remove("flex");
     }
 
+    async function loadDatasetsList() {
+      const response = await fetch(`./${DATASETS_FILE}`, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`No s'ha pogut carregar ${DATASETS_FILE} (HTTP ${response.status}).`);
+      }
+
+      const json = await response.json();
+      datasetsList = sanitizeDatasetsConfig(json);
+
+      jsonSelectEl.innerHTML = "";
+
+      for (const item of datasetsList) {
+        const option = document.createElement("option");
+        option.value = item.file;
+        option.textContent = item.label;
+        jsonSelectEl.appendChild(option);
+      }
+
+      if (!currentJsonFile || !datasetsList.some(item => item.file === currentJsonFile)) {
+        currentJsonFile = datasetsList[0].file;
+      }
+
+      jsonSelectEl.value = currentJsonFile;
+    }
+
     async function loadDataset(file = currentJsonFile) {
       const response = await fetch(`./${file}`, { cache: "no-store" });
       if (!response.ok) {
-        throw new Error(`No se pudo cargar ${file} (HTTP ${response.status}).`);
+        throw new Error(`No s'ha pogut carregar ${file} (HTTP ${response.status}).`);
       }
       const json = await response.json();
       dataset = sanitizeDataset(json);
@@ -862,7 +933,9 @@
     async function applyJsonSelection(resetProgress = false) {
       currentJsonFile = jsonSelectEl.value;
       saveSettings();
-      showFeedback(`Cargando ${currentJsonFile}...`, "info");
+
+      const meta = currentDatasetMeta();
+      showFeedback(`Carregant ${meta?.label || currentJsonFile}...`, "info");
 
       try {
         await loadDataset(currentJsonFile);
@@ -885,22 +958,36 @@
       } catch (error) {
         dataset = [];
         game = createEmptyGame();
-        showFeedback(`No se pudo cargar ${currentJsonFile}. Pon el archivo en la misma carpeta que el HTML.`, "error");
+        sentenceSourceEl.textContent = "";
+        showFeedback(`No s'ha pogut carregar ${currentJsonFile}. Revisa que el fitxer sigui a la mateixa carpeta que l'HTML.`, "error");
         render();
       }
     }
 
     async function init() {
       loadSettings();
-      jsonSelectEl.value = currentJsonFile;
-      await applyJsonSelection(false);
+
+      try {
+        await loadDatasetsList();
+        await applyJsonSelection(false);
+      } catch (error) {
+        dataset = [];
+        datasetsList = [];
+        jsonSelectEl.innerHTML = '<option value="">Error carregant datasets</option>';
+        showFeedback("No s'ha pogut carregar datasets.json. Posa'l a la mateixa carpeta que l'HTML.", "error");
+        render();
+      }
     }
 
     $("checkBtn").addEventListener("click", checkSentence);
     $("showAnswerBtn").addEventListener("click", revealAnswer);
     $("nextBtn").addEventListener("click", goNext);
-    $("resetBtn").addEventListener("click", resetGame);
-    $("reloadJsonBtn").addEventListener("click", () => applyJsonSelection(true));
+
+    $("resetBtn").addEventListener("click", () => {
+      const ok = window.confirm("Vols reiniciar aquesta partida?");
+      if (ok) resetGame();
+    });
+
     $("closeModalBtn").addEventListener("click", closeResultModal);
 
     $("playAgainBtn").addEventListener("click", () => {
